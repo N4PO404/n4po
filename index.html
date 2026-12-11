@@ -183,7 +183,7 @@
 
 </main>
 
-<audio id="music" loop preload="auto"><source src="background_music.mp3" type="audio/mp3"></audio>
+<audio id="music" loop preload="auto" src="background_music.mp3"></audio>
 
 <script>
 (() => {
@@ -213,12 +213,27 @@
 
   $('start').addEventListener('click', () => {
     $('start').classList.add('out');$('bg').play().catch(()=>{});
-    const target = VOLUME, t0 = performance.now();
-    music.volume = 0; music.play().catch(()=>{});
-    (function fadeIn(t){ const k = Math.min((t - t0) / 2000, 1); music.volume = target * k; if (k < 1) requestAnimationFrame(fadeIn); })(t0);
+    startMusic();
     $('card').classList.add('show');
     countUp(); typeBio();
   }, { once:true });
+
+  function fadeInMusic() {
+    const t0 = performance.now();
+    (function f(t){ const k = Math.min((t - t0) / 2000, 1); music.volume = VOLUME * k; if (k < 1) requestAnimationFrame(f); })(t0);
+  }
+
+  function startMusic() {
+    music.volume = 0;
+    const tryPlay = () => music.play().then(fadeInMusic);
+    tryPlay().catch(() => {
+      // file mazal ma-t-chargach wla l-browser rfd: n3awdo mnin ykon jahz, w mnin y-clicki l user
+      music.addEventListener('canplaythrough', () => { if (music.paused) tryPlay().catch(()=>{}); }, { once:true });
+      ['click','touchstart','keydown'].forEach(ev =>
+        addEventListener(ev, () => { if (music.paused) tryPlay().catch(()=>{}); }, { once:true }));
+      music.load();
+    });
+  }
 
   function typeBio() {
     const el = $('bio'); let b = 0, c = 0, del = false;
