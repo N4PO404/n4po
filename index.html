@@ -94,6 +94,26 @@
     background:rgba(255,255,255,.1); font-size:14px; }
   .views svg { width:18px; height:18px; }
 
+  /* ===== Now Playing ===== */
+  .now { display:flex; align-items:center; gap:14px; max-width:100%; padding:8px 20px 8px 8px; border-radius:40px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); cursor:pointer;
+    transition:transform .3s, box-shadow .3s, border-color .3s; }
+  .now:hover { transform:translateY(-4px); border-color:var(--accent); box-shadow:0 8px 20px -6px var(--accent); }
+  .now img { width:52px; height:52px; flex:none; border-radius:50%; object-fit:cover;
+    box-shadow:0 0 14px rgba(212,175,55,.4); animation:disc 8s linear infinite; }
+  .now .t { min-width:0; }
+  .now .t small { display:block; font-size:11px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); }
+  .now .t b { display:block; font-size:19px; font-style:italic; font-weight:600; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; max-width:240px; }
+  .eq { display:flex; gap:3px; align-items:flex-end; height:18px; }
+  .eq i { width:3px; height:100%; background:var(--accent); border-radius:2px; transform-origin:bottom;
+    animation:eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay:.2s; }
+  .eq i:nth-child(3) { animation-delay:.4s; }
+  .now.paused img, .now.paused .eq i { animation-play-state:paused; }
+  @keyframes disc { to { transform:rotate(360deg); } }
+  @keyframes eq { 0%,100% { transform:scaleY(.25); } 50% { transform:scaleY(1); } }
+
   @media (max-width:560px) {
     .card { padding:18px; }
     .head { flex-direction:column; text-align:center; gap:14px; }
@@ -103,6 +123,7 @@
     #bio { font-size:15px; }
     .social a { width:38px; height:38px; }
     #start-text { font-size:18px; }
+    .now .t b { max-width:160px; font-size:16px; }
   }
   @media (prefers-reduced-motion:reduce) { .card::before, .avatar::after { animation:none; } }
 </style>
@@ -137,6 +158,12 @@
     <hr>
 
     <div class="foot">
+      <div class="now paused" id="now">
+        <img id="np-cover" src="cover.jpg" alt="">
+        <div class="t"><small>Now Playing</small><b id="np-title"></b></div>
+        <div class="eq"><i></i><i></i><i></i></div>
+      </div>
+
       <div class="social">
         <a href="https://www.discord.com/users/1276303527987384534" target="_blank" rel="noopener"><img src="discord.png" alt="Discord"><span class="tip">Discord</span></a>
         <a href="https://www.github.com/N4PO404" target="_blank" rel="noopener"><img src="github.png" alt="GitHub"><span class="tip">GitHub</span></a>
@@ -164,6 +191,8 @@
   const BIO = ["Wonder is the feeling of the philosopher, and philosophy begins in wonder. — Plato", "Man is the only creature who refuses to be what he is. - Albert camus","I am free and that is why I am lost. — franz kafka", "You have power over your mind, not outside events. — Marcus Aurelius", "Lying to ourselves is more deeply ingrained than lying to others. — fyodor Dostoevsky", "We suffer more in imagination than in reality. — Seneca", "He who has a why can bear almost any how. — Nietzsche"]; // edit me
   const START_TEXT = "click to — enter";
   const VIEWS = 21234;
+  const MUSIC_TITLE = "Smiyt l music hna";   // ktb smiya dyalek
+  const MUSIC_COVER = "cover.jpg";            // smiyt tswira dyalek
 
   const touch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
   if (touch) document.body.classList.add('touch');
@@ -174,6 +203,13 @@
 
   const music = $('music'), VOLUME = 0.3;
   music.volume = VOLUME;
+
+  $('np-title').textContent = MUSIC_TITLE;
+  $('np-cover').src = MUSIC_COVER;
+  const now = $('now');
+  music.addEventListener('play',  () => now.classList.remove('paused'));
+  music.addEventListener('pause', () => now.classList.add('paused'));
+  now.addEventListener('click', () => music.paused ? music.play() : music.pause());
 
   $('start').addEventListener('click', () => {
     $('start').classList.add('out');$('bg').play().catch(()=>{});
