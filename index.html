@@ -183,7 +183,7 @@
 
 </main>
 
-<audio id="music" loop preload="auto" src="Panchiko - All They Wanted.mp3"></audio>
+<audio id="music" loop preload="auto" src="Panchiko%20-%20All%20They%20Wanted.mp3"></audio>
 
 <script>
 (() => {
@@ -225,14 +225,21 @@
 
   function startMusic() {
     music.volume = 0;
-    const tryPlay = () => music.play().then(fadeInMusic);
-    tryPlay().catch(() => {
-      // file mazal ma-t-chargach wla l-browser rfd: n3awdo mnin ykon jahz, w mnin y-clicki l user
-      music.addEventListener('canplaythrough', () => { if (music.paused) tryPlay().catch(()=>{}); }, { once:true });
-      ['click','touchstart','keydown'].forEach(ev =>
-        addEventListener(ev, () => { if (music.paused) tryPlay().catch(()=>{}); }, { once:true }));
-      music.load();
-    });
+    const events = ['pointerdown','click','touchstart','keydown'];
+    const go = () => {
+      if (!music.paused) return;
+      music.play().then(fadeInMusic).catch(() => {});
+    };
+    const cleanup = () => {
+      events.forEach(ev => removeEventListener(ev, go));
+      music.removeEventListener('canplaythrough', go);
+    };
+    music.addEventListener('playing', cleanup, { once:true });
+    music.addEventListener('error', () => console.error('Music error:', music.error));
+
+    go();                                              // mol l-click (gesture) nichan
+    music.addEventListener('canplaythrough', go);      // ila mazal ma-t-chargach, 3awd mnin ykon jahz
+    events.forEach(ev => addEventListener(ev, go));    // wla f ay click/touch jdid
   }
 
   function typeBio() {
